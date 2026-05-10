@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Летняя сессия</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ── THEMES ─────────────────────────────────────────────── */
+:root {
+  --bg:      #080b10;
+  --surface: #0f1419;
+  --card:    #131920;
+  --border:  #1e2730;
+  --text:    #dce8f0;
+  --muted:   #5a6a7a;
+  --dim:     #253040;
+  --overlay: rgba(0,0,0,.7);
+  --orange:  #ff9944;
+  --red:     #ff4d4d;
+  --green:   #3ecf6e;
+  --purple:  #b48cff;
+  --blue:    #4da6ff;
+  --shadow:  0 8px 32px rgba(0,0,0,.5);
+  --theme-btn: '☀️';
+}
+html.day {
+  --bg:      #eaf0f7;
+  --surface: #f5f8fc;
+  --card:    #ffffff;
+  --border:  #d4dde9;
+  --text:    #1a2636;
+  --muted:   #6b7e92;
+  --dim:     #c5d0dc;
+  --overlay: rgba(30,50,80,.45);
+  --shadow:  0 8px 32px rgba(0,0,0,.12);
+  --theme-btn: '🌙';
+}
+
+/* ── RESET & BASE ───────────────────────────────────────── */
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html { transition: background .6s, color .4s; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Manrope', sans-serif;
+  min-height: 100vh;
+  padding: env(safe-area-inset-top) 0 80px;
+  transition: background .6s, color .4s;
+}
+
+/* ── PAGE ───────────────────────────────────────────────── */
+.page { max-width: 960px; margin: 0 auto; padding: 28px 16px 20px; }
+
+/* ── HEADER ─────────────────────────────────────────────── */
+.header {
+  display: flex; align-items: center;
+  justify-content: space-between;
+  gap: 12px; margin-bottom: 20px;
+}
+.header-left h1 {
+  font-size: 13px; font-weight: 800; letter-spacing: 2.5px;
+  text-transform: uppercase; color: var(--muted);
+}
+.live-clock {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--blue);
+  background: rgba(77,166,255,.1);
+  border: 1px solid rgba(77,166,255,.2);
+  padding: 4px 10px; border-radius: 20px;
+  margin-top: 5px; display: inline-block;
+  letter-spacing: .5px;
+}
+.live-dot {
+  display: inline-block; width: 5px; height: 5px;
+  background: var(--green); border-radius: 50%;
+  margin-right: 5px; vertical-align: middle;
+  animation: blink 2s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+.theme-btn {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 8px 12px;
+  font-size: 18px; cursor: pointer;
+  transition: background .3s, border-color .3s;
+  line-height: 1;
+}
+.theme-btn:hover { border-color: var(--blue); }
+.theme-label {
+  font-size: 10px; font-weight: 700; color: var(--muted);
+  text-align: center; margin-top: 3px; letter-spacing: .5px;
+}
+
+/* ── NEXT BANNER ─────────────────────────────────────────── */
+.next-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px 18px;
+  display: flex; align-items: center;
+  gap: 14px; flex-wrap: wrap;
+  margin-bottom: 24px;
+  transition: background .4s, border-color .4s;
+}
+.next-label { font-size: 10px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.next-name  { font-size: 14px; font-weight: 700; color: var(--text); flex: 1; min-width: 120px; }
+.next-timer { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; color: var(--orange); white-space: nowrap; }
+
+/* ── SECTION LABEL ───────────────────────────────────────── */
+.sec {
+  font-size: 10px; font-weight: 800; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--muted);
+  margin: 24px 0 12px;
+  display: flex; align-items: center; gap: 8px;
+}
+.sec::after { content:''; flex:1; height:1px; background: var(--border); }
+
+/* ── CALENDAR ────────────────────────────────────────────── */
+.cal-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+@media(max-width:560px){ .cal-wrap { grid-template-columns:1fr; } }
+
+.cal-month {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  transition: background .4s, border-color .4s;
+}
+.cal-title {
+  font-size: 13px; font-weight: 800; text-align: center;
+  margin-bottom: 10px; color: var(--text); letter-spacing: .5px;
+}
+.cal-grid {
+  display: grid; grid-template-columns: repeat(7,1fr);
+  gap: 2px;
+}
+.cal-dow {
+  text-align: center; font-size: 9px; font-weight: 700;
+  color: var(--muted); padding: 3px 0; letter-spacing: .3px;
+}
+.cal-day {
+  aspect-ratio: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  border-radius: 7px; cursor: default;
+  position: relative; transition: background .2s;
+  gap: 2px; padding: 2px 0;
+}
+.cal-day.has-event { cursor: pointer; }
+.cal-day.has-event:hover { background: var(--dim); }
+.cal-num {
+  font-size: 11px; font-weight: 600; line-height: 1;
+  color: var(--text);
+}
+.cal-day.past .cal-num { color: var(--muted); opacity: .5; }
+.cal-day.today {
+  background: rgba(77,166,255,.15);
+  border: 1px solid rgba(77,166,255,.4);
+}
+.cal-day.today .cal-num { color: var(--blue); font-weight: 800; }
+.cal-dots {
+  display: flex; gap: 2px; align-items: center; justify-content: center;
+  flex-wrap: wrap; min-height: 7px;
+}
+.cal-dot {
+  width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0;
+}
+.cal-legend {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-top: 10px; justify-content: center;
+}
+.leg-item { display: flex; align-items: center; gap: 4px; font-size: 10px; color: var(--muted); }
+.leg-dot  { width: 7px; height: 7px; border-radius: 50%; }
+
+/* ── EVENT CARDS ─────────────────────────────────────────── */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.ecard {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px; overflow: hidden;
+  cursor: pointer; user-select: none;
+  transition: transform .18s, border-color .18s, background .4s;
+  position: relative;
+  -webkit-touch-callout: none;
+}
+.ecard:active { transform: scale(.97); }
+.ecard:hover  { border-color: var(--dim); transform: translateY(-2px); }
+
+.ecard-stripe { height: 3px; }
+.col-ct     .ecard-stripe { background: var(--orange); }
+.col-exam   .ecard-stripe { background: var(--red); }
+.col-credit .ecard-stripe { background: var(--green); }
+.col-attest .ecard-stripe { background: var(--purple); }
+
+.ecard-body { padding: 14px 16px 16px; }
+.ecard-kind {
+  font-size: 10px; font-weight: 800; letter-spacing: .5px;
+  text-transform: uppercase; margin-bottom: 4px;
+}
+.col-ct     .ecard-kind { color: var(--orange); }
+.col-exam   .ecard-kind { color: var(--red); }
+.col-credit .ecard-kind { color: var(--green); }
+.col-attest .ecard-kind { color: var(--purple); }
+
+.ecard-name { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.3; margin-bottom: 10px; }
+
+/* countdown digits */
+.countdown { display: flex; gap: 6px; align-items: flex-end; margin-bottom: 10px; flex-wrap: wrap; }
+.cd-unit   { text-align: center; min-width: 40px; }
+.cd-num    { font-family:'JetBrains Mono',monospace; font-size: 24px; font-weight: 700; line-height: 1; display: block; }
+.col-ct     .cd-num { color: var(--orange); }
+.col-exam   .cd-num { color: var(--red); }
+.col-credit .cd-num { color: var(--green); }
+.col-attest .cd-num { color: var(--purple); }
+.cd-label  { font-size: 8px; font-weight: 700; text-transform: uppercase; color: var(--muted); display: block; margin-top: 2px; letter-spacing: .3px; }
+.cd-sep    { font-family:'JetBrains Mono',monospace; font-size: 18px; color: var(--dim); padding-bottom: 5px; }
+
+/* progress */
+.prog-wrap { background: var(--border); border-radius: 3px; height: 2px; overflow: hidden; margin-bottom: 10px; }
+.prog-bar  { height: 100%; border-radius: 3px; transition: width 1s linear; }
+.col-ct     .prog-bar { background: var(--orange); }
+.col-exam   .prog-bar { background: var(--red); }
+.col-credit .prog-bar { background: var(--green); }
+.col-attest .prog-bar { background: var(--purple); }
+
+.ecard-meta { font-size: 11px; color: var(--muted); display: flex; gap: 10px; flex-wrap: wrap; }
+.prep-hint  {
+  font-size: 10px; font-weight: 700; color: var(--muted);
+  margin-top: 8px; display: flex; align-items: center; gap: 4px;
+  opacity: .7;
+}
+.ecard.done { opacity: .3; filter: grayscale(.7); pointer-events: none; }
+.vibe-text {
+  text-align: center; font-size: 12px; color: var(--muted);
+  margin-bottom: 20px; margin-top: -10px; font-style: italic;
+}
+
+/* ── MODAL ───────────────────────────────────────────────── */
+.overlay {
+  position: fixed; inset: 0;
+  background: var(--overlay);
+  z-index: 90; opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.overlay.open { opacity: 1; pointer-events: all; }
+
+.modal {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  background: var(--surface);
+  border-radius: 20px 20px 0 0;
+  z-index: 100;
+  max-height: 85vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  transform: translateY(100%);
+  transition: transform .35s cubic-bezier(.32,.72,0,1);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.modal.open { transform: translateY(0); }
+
+.modal-handle {
+  width: 36px; height: 4px; border-radius: 2px;
+  background: var(--dim); margin: 12px auto 0; 
+}
+.modal-inner { padding: 16px 20px 28px; }
+.modal-kind  { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+.modal-title { font-size: 18px; font-weight: 800; color: var(--text); line-height: 1.3; margin-bottom: 4px; }
+.modal-date  { font-size: 12px; color: var(--muted); margin-bottom: 18px; }
+
+.modal-steps { list-style: none; counter-reset: ms; }
+.modal-steps li {
+  counter-increment: ms;
+  display: flex; gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px; color: var(--muted);
+  line-height: 1.5; align-items: flex-start;
+}
+.modal-steps li:last-child { border-bottom: none; }
+.modal-steps li::before {
+  content: counter(ms);
+  min-width: 20px; height: 20px;
+  border-radius: 50%; font-size: 10px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 2px;
+}
+.mk-ct     .modal-kind  { color: var(--orange); }
+.mk-exam   .modal-kind  { color: var(--red); }
+.mk-credit .modal-kind  { color: var(--green); }
+.mk-attest .modal-kind  { color: var(--purple); }
+.mk-ct     .modal-steps li::before { background: rgba(255,153,68,.2); color: var(--orange); }
+.mk-exam   .modal-steps li::before { background: rgba(255,77,77,.2);  color: var(--red); }
+.mk-credit .modal-steps li::before { background: rgba(62,207,110,.18);color: var(--green); }
+.mk-attest .modal-steps li::before { background: rgba(180,140,255,.18);color: var(--purple); }
+
+.modal-close {
+  width: 100%; margin-top: 18px; padding: 13px;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; font-family: 'Manrope',sans-serif;
+  font-size: 13px; font-weight: 700; color: var(--muted);
+  cursor: pointer; transition: background .2s;
+}
+.modal-close:hover { background: var(--dim); }
+
+/* max-width on large screens */
+@media(min-width:600px){
+  .modal { max-width: 540px; left:50%; right:auto; transform: translateX(-50%) translateY(100%); border-radius: 20px 20px 0 0; }
+  .modal.open { transform: translateX(-50%) translateY(0); }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <h1>Летняя сессия</h1>
+      <div class="live-clock"><span class="live-dot"></span><span id="clock">--:--:--</span></div>
+    </div>
+    <div>
+      <button class="theme-btn" id="theme-btn" onclick="toggleTheme()">☀️</button>
+      <div class="theme-label" id="theme-label">день</div>
+    </div>
+  </div>
+
+  <!-- NEXT BANNER -->
+  <div class="next-banner">
+    <span class="next-label">😱 следующий босс</span>
+    <span class="next-name"  id="next-name">—</span>
+    <span class="next-timer" id="next-timer">--:--:--</span>
+  </div>
+  <div class="vibe-text" id="vibe-text"></div>
+
+  <!-- CT -->
+  <div class="sec">⚡ Централизованное тестирование</div>
+  <div class="grid" id="grid-ct"></div>
+
+  <!-- EXAMS -->
+  <div class="sec">🔴 Экзамены (удачи, ты справишься)</div>
+  <div class="grid" id="grid-exam"></div>
+
+  <!-- CREDITS -->
+  <div class="sec">✓ Зачёты и аттестация</div>
+  <div class="grid" id="grid-other"></div>
+
+  <!-- CALENDAR at bottom -->
+  <div class="sec" style="margin-top:36px">📅 Календарь — вся боль наглядно</div>
+  <div class="cal-wrap">
+    <div class="cal-month" id="cal-may"></div>
+    <div class="cal-month" id="cal-jun"></div>
+  </div>
+  <div class="cal-legend">
+    <div class="leg-item"><div class="leg-dot" style="background:var(--orange)"></div>ЦТ</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--red)"></div>Экзамен</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--green)"></div>Зачёт</div>
+    <div class="leg-item"><div class="leg-dot" style="background:var(--purple)"></div>Аттестация</div>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="closeModal()"></div>
+<div class="modal" id="modal">
+  <div class="modal-handle"></div>
+  <div class="modal-inner" id="modal-inner"></div>
+</div>
+
+<script>
+// ── DATA ───────────────────────────────────────────────────
+const EVENTS = [
+  { id:'ct1',  group:'ct',     col:'col-ct',     kind:'⚡ ЦТ',        name:'Гистология, Эмбриология, Цитология', date:'2026-05-21T13:15:00', place:'💻 Дистанционно',              dateStr:'21 мая (чт) · 13:15' },
+  { id:'ct2',  group:'ct',     col:'col-ct',     kind:'⚡ ЦТ',        name:'История России',                     date:'2026-06-02T15:45:00', place:'💻 Дистанционно',              dateStr:'2 июня (вт) · 15:45' },
+  { id:'ct3',  group:'ct',     col:'col-ct',     kind:'⚡ ЦТ',        name:'Анатомия человека',                  date:'2026-06-19T08:15:00', place:'💻 Дистанционно',              dateStr:'19 июня (пт) · 08:15' },
+  { id:'ex1',  group:'exam',   col:'col-exam',   kind:'🔴 Экзамен',   name:'История России',                     date:'2026-06-08T12:25:00', place:'📍 Б. Патриарший пер., д.3',  dateStr:'8 июня (пн) · 12:25' },
+  { id:'ex2',  group:'exam',   col:'col-exam',   kind:'🔴 Экзамен',   name:'Гистология, Эмбриология, Цитология', date:'2026-06-16T12:25:00', place:'📍 ул. Б. Пироговская, д.2', dateStr:'16 июня (вт) · 12:25' },
+  { id:'ex3',  group:'exam',   col:'col-exam',   kind:'🔴 Экзамен',   name:'Анатомия человека',                  date:'2026-06-29T12:25:00', place:'📍 ул. Б. Пироговская, д.2', dateStr:'29 июня (пн) · 12:25' },
+  { id:'cr1',  group:'credit', col:'col-credit', kind:'✓ Зачёт',      name:'Основы НИД',                         date:'2026-06-03T11:35:00', place:'📍 Тропарёво, к.202',         dateStr:'3 июня (ср) · 11:35' },
+  { id:'cr2',  group:'credit', col:'col-credit', kind:'✓ Зачёт',      name:'Латинский язык',                     date:'2026-06-10T15:45:00', place:'💻 Дистанционно',              dateStr:'10 июня (ср) · 15:45' },
+  { id:'cr3',  group:'credit', col:'col-credit', kind:'✓ Зачёт',      name:'Эффективные коммуникации',           date:'2026-06-25T08:15:00', place:'💻 Дистанционно',              dateStr:'25 июня (чт) · 08:15' },
+  { id:'at1',  group:'attest', col:'col-attest', kind:'★ Аттестация', name:'Nursing — практика',                 date:'2026-06-09T08:15:00', place:'📍 ул. Ак. Анохина, д.22',   dateStr:'9 июня (вт) · 08:15' },
+];
+
+const PREP = {
+  ct1:  { mk:'mk-ct',     steps:['8–12 мая — все гистологические препараты по системам (это не страшно, просто много картинок 🔬)','13–15 мая — эмбриология: ключевые стадии развития','16–18 мая — цитология + тренировочные тесты','19–20 мая — разбор ошибок, лёгкое повторение','Вечер 20-го — отдых и ранний сон. Ты сделал всё что мог, bestie 🫶'] },
+  ct2:  { mk:'mk-ct',     steps:['22–25 мая — хронология: основные периоды и ключевые даты (Россия прошла через многое, ты тоже справишься)','26–28 мая — реформы, исторические личности, внешняя политика','29–31 мая — тренировочные тесты по формату ЦТ','1 июня — финальное повторение слабых тем','Вечер 1-го — отдых, ранний сон. No cap 🧢'] },
+  ct3:  { mk:'mk-ct',     steps:['16–17 июня — системы органов: опорно-двигательная, нервная, сосудистая (не паникуй, ты это знаешь 💪)','18 июня — тренировочные тесты по формату ЦТ','Вечер 18-го — минимальная нагрузка, ранний сон. Серьёзно, ложись спать'] },
+  ex1:  { mk:'mk-exam',   steps:['3–4 июня — повторение после ЦТ, устные ответы вслух (да, именно вслух, не молча в голове)','5–6 июня — разбор вопросов экзаменационных билетов','7 июня — краткие опорные схемы, полный отдых вечером. Ты не можешь выучить всё за одну ночь, смирись 😮‍💨'] },
+  ex2:  { mk:'mk-exam',   steps:['11–12 июня — препараты по всем системам органов (снова они 👁️)','13–14 июня — теория: эмбриогенез, клеточный цикл','15 июня — устные ответы по билетам','Ночь 15-го — ранний сон. Зубрёжка в 3 ночи не работает, проверено наукой 💤'] },
+  ex3:  { mk:'mk-exam',   steps:['20–24 июня — полное повторение всех разделов анатомии','25–26 июня — устные ответы вслух по экзаменационным билетам','27–28 июня — разбор сложных тем','28 июня вечер — полный отдых, ранний сон. Последний босс, ты готов 🫡'] },
+  cr1:  { mk:'mk-credit', steps:['1 июня — структура и типы научных исследований','2 июня — проектная документация, методология','Взять логин/пароль для компьютерного класса заранее (не забудь, иначе будет awkward 😬)'] },
+  cr2:  { mk:'mk-credit', steps:['5–7 июня — медицинская терминология, рецептурные сокращения','8–9 июня — грамматика: склонения существительных, глаголы','Латынь мёртвый язык, но зачёт — очень живой 💀'] },
+  cr3:  { mk:'mk-credit', steps:['20–22 июня — ключевые модели и техники коммуникации','23–24 июня — тренировочные тесты онлайн','Ты буквально весь год коммуницировал — зачёт твой 🗣️'] },
+  at1:  { mk:'mk-attest', steps:['7–8 июня — повторить алгоритмы всех манипуляций (руки помнят, доверяй им 🤝)','Накануне — проверить форму и необходимые материалы. Не выходи в халате не того цвета'] },
+};
+
+// ── CALENDAR ────────────────────────────────────────────────
+const CAL_EVENTS = {
+  '2026-05-21': ['ct'],
+  '2026-06-02': ['ct'],
+  '2026-06-03': ['credit'],
+  '2026-06-08': ['exam'],
+  '2026-06-09': ['attest'],
+  '2026-06-10': ['credit'],
+  '2026-06-16': ['exam'],
+  '2026-06-19': ['ct'],
+  '2026-06-25': ['credit'],
+  '2026-06-29': ['exam'],
+};
+const CAL_EVENT_IDS = {
+  '2026-05-21':'ct1','2026-06-02':'ct2','2026-06-03':'cr1','2026-06-08':'ex1',
+  '2026-06-09':'at1','2026-06-10':'cr2','2026-06-16':'ex2','2026-06-19':'ct3',
+  '2026-06-25':'cr3','2026-06-29':'ex3',
+};
+const DOT_COLOR = { ct:'var(--orange)', exam:'var(--red)', credit:'var(--green)', attest:'var(--purple)' };
+const DOW_RU = ['Вс','Пн','Вт','Ср','Чт','Пт','Сб'];
+const MON_RU = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+
+function buildCalendar(year, month, containerId) {
+  const el = document.getElementById(containerId);
+  const today = new Date(); today.setHours(0,0,0,0);
+  const firstDay = new Date(year, month-1, 1).getDay(); // 0=Sun
+  const daysInMonth = new Date(year, month, 0).getDate();
+
+  let html = `<div class="cal-title">${MON_RU[month-1]} ${year}</div><div class="cal-grid">`;
+  // Day-of-week headers (Sun first)
+  for(let d=0;d<7;d++) html += `<div class="cal-dow">${DOW_RU[d]}</div>`;
+  // Empty cells before first day
+  for(let i=0;i<firstDay;i++) html += `<div class="cal-day"></div>`;
+  // Days
+  for(let d=1;d<=daysInMonth;d++){
+    const dateKey = `${year}-${String(month).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const cellDate = new Date(year, month-1, d);
+    const isToday = cellDate.getTime() === today.getTime();
+    const isPast  = cellDate < today;
+    const evTypes = CAL_EVENTS[dateKey] || [];
+    const evId    = CAL_EVENT_IDS[dateKey];
+    let cls = 'cal-day';
+    if(isToday) cls += ' today';
+    if(isPast)  cls += ' past';
+    if(evTypes.length) cls += ' has-event';
+    const onclick = evId ? `onclick="openModal('${evId}',event)"` : '';
+    const dots = evTypes.map(t=>`<div class="cal-dot" style="background:${DOT_COLOR[t]}"></div>`).join('');
+    html += `<div class="${cls}" ${onclick}><span class="cal-num">${d}</span><div class="cal-dots">${dots}</div></div>`;
+  }
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+// ── BUILD EVENT CARDS ───────────────────────────────────────
+const SESSION_START = new Date('2026-05-08T00:00:00').getTime();
+
+function buildCards() {
+  const grids = {ct:document.getElementById('grid-ct'), exam:document.getElementById('grid-exam')};
+  const other = document.getElementById('grid-other');
+
+  EVENTS.forEach(ev => {
+    const hasPlan = !!PREP[ev.id];
+    const card = document.createElement('div');
+    card.className = `ecard ${ev.col}`;
+    card.id = 'card-' + ev.id;
+    if(hasPlan) card.onclick = e => openModal(ev.id, e);
+
+    card.innerHTML = `
+      <div class="ecard-stripe"></div>
+      <div class="ecard-body">
+        <div class="ecard-kind">${ev.kind}</div>
+        <div class="ecard-name">${ev.name}</div>
+        <div class="countdown">
+          <div class="cd-unit"><span class="cd-num" id="cd-d-${ev.id}">--</span><span class="cd-label">дней</span></div>
+          <span class="cd-sep">:</span>
+          <div class="cd-unit"><span class="cd-num" id="cd-h-${ev.id}">--</span><span class="cd-label">часов</span></div>
+          <span class="cd-sep">:</span>
+          <div class="cd-unit"><span class="cd-num" id="cd-m-${ev.id}">--</span><span class="cd-label">минут</span></div>
+          <span class="cd-sep">:</span>
+          <div class="cd-unit"><span class="cd-num" id="cd-s-${ev.id}">--</span><span class="cd-label">секунд</span></div>
+        </div>
+        <div class="prog-wrap"><div class="prog-bar" id="pb-${ev.id}" style="width:0%"></div></div>
+        <div class="ecard-meta"><span>📅 ${ev.dateStr}</span><span>${ev.place}</span></div>
+        ${hasPlan ? '<div class="prep-hint">📋 нажми — план спасения 🆘</div>' : ''}
+      </div>`;
+
+    if(ev.group==='ct')        grids.ct.appendChild(card);
+    else if(ev.group==='exam') grids.exam.appendChild(card);
+    else                       other.appendChild(card);
+  });
+}
+
+// ── MODAL ───────────────────────────────────────────────────
+function openModal(id, e) {
+  if(e) e.stopPropagation();
+  const ev = EVENTS.find(x=>x.id===id);
+  const prep = PREP[id];
+  if(!prep) return;
+  const inner = document.getElementById('modal-inner');
+  inner.className = prep.mk;
+  inner.innerHTML = `
+    <div class="modal-kind">${ev.kind} — план подготовки</div>
+    <div class="modal-title">${ev.name}</div>
+    <div class="modal-date">📅 ${ev.dateStr}</div>
+    <ul class="modal-steps">${prep.steps.map(s=>`<li><span>${s}</span></li>`).join('')}</ul>
+    <button class="modal-close" onclick="closeModal()">Закрыть</button>`;
+  document.getElementById('modal').classList.add('open');
+  document.getElementById('overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ── THEME ────────────────────────────────────────────────────
+let manualTheme = null;
+
+function getMoscowHourMin() {
+  const now = new Date();
+  const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+  const msk = new Date(utc + 3 * 3600000);
+  return msk.getHours() * 60 + msk.getMinutes();
+}
+function autoTheme() {
+  if(manualTheme !== null) return;
+  const mins  = getMoscowHourMin();
+  const month = new Date().getMonth() + 1;
+  // Approximate Moscow sunrise/sunset for May-June
+  const rise = month === 6 ? 4*60+40 : 5*60+5;
+  const set  = month === 6 ? 21*60+30 : 21*60+0;
+  setTheme(mins >= rise && mins < set ? 'day' : 'night');
+}
+function setTheme(t) {
+  if(t==='day') {
+    document.documentElement.classList.add('day');
+    document.getElementById('theme-btn').textContent = '🌙';
+    document.getElementById('theme-label').textContent = 'ночь';
+  } else {
+    document.documentElement.classList.remove('day');
+    document.getElementById('theme-btn').textContent = '☀️';
+    document.getElementById('theme-label').textContent = 'день';
+  }
+}
+function toggleTheme() {
+  const isDay = document.documentElement.classList.contains('day');
+  manualTheme = isDay ? 'night' : 'day';
+  setTheme(manualTheme);
+}
+
+// ── TICK ─────────────────────────────────────────────────────
+function pad(n){ return String(n).padStart(2,'0'); }
+
+function tick() {
+  const now = new Date();
+
+  // Moscow clock display
+  const utc = now.getTime() + now.getTimezoneOffset()*60000;
+  const msk = new Date(utc + 3*3600000);
+  document.getElementById('clock').textContent =
+    `мск ${pad(msk.getHours())}:${pad(msk.getMinutes())}:${pad(msk.getSeconds())}`;
+
+  autoTheme();
+
+  let nextEv = null, nextDiff = Infinity;
+
+  EVENTS.forEach(ev => {
+    const target = new Date(ev.date);
+    const diff   = target - now;
+    const card   = document.getElementById('card-' + ev.id);
+
+    if(diff <= 0) {
+      card.classList.add('done');
+      ['d','h','m','s'].forEach(u=>{ const el=document.getElementById(`cd-${u}-${ev.id}`); if(el)el.textContent='✓'; });
+      const pb=document.getElementById(`pb-${ev.id}`); if(pb)pb.style.width='100%';
+      return;
+    }
+    card.classList.remove('done');
+    if(diff < nextDiff){ nextDiff=diff; nextEv=ev; }
+
+    const ts = Math.floor(diff/1000);
+    document.getElementById(`cd-d-${ev.id}`).textContent = Math.floor(ts/86400);
+    document.getElementById(`cd-h-${ev.id}`).textContent = pad(Math.floor(ts/3600)%24);
+    document.getElementById(`cd-m-${ev.id}`).textContent = pad(Math.floor(ts/60)%60);
+    document.getElementById(`cd-s-${ev.id}`).textContent = pad(ts%60);
+
+    const pct = Math.min(100,Math.max(0,(now-SESSION_START)/(target-SESSION_START)*100));
+    document.getElementById(`pb-${ev.id}`).style.width = pct+'%';
+  });
+
+  if(nextEv){
+    document.getElementById('next-name').textContent = `${nextEv.kind}  ${nextEv.name}`;
+    const s=Math.floor(nextDiff/1000), dd=Math.floor(s/86400);
+    document.getElementById('next-timer').textContent =
+      dd>0 ? `${dd}д ${pad(Math.floor(s/3600)%24)}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`
+           : `${pad(Math.floor(s/3600))}:${pad(Math.floor(s/60)%60)}:${pad(s%60)}`;
+  }
+}
+
+// ── VIBE QUOTES ─────────────────────────────────────────────
+const VIBES = [
+  'это финальная дуга — главный персонаж справляется 💅',
+  'academia aesthetic активирован ✨',
+  'сессия временна. лето — вечно ☀️',
+  'у тебя есть план. у плана есть ты. ты — план 🧠',
+  'нет плохих оценок, есть характер и опыт (но лучше пятёрка) 🫠',
+  'режим main character: on 🎬',
+  'ты не прокрастинируешь — ты готовишься морально 💭',
+  'вайб: студент на грани, но с эстетикой ✨',
+  'сон — это консолидация памяти. учёные сказали, иди спать 🔬',
+  'всё что тебя не убивает — делает диплом ближе 🎓',
+  'no cap: ты сдашь всё 🧢',
+];
+document.getElementById('vibe-text').textContent = VIBES[Math.floor(Math.random()*VIBES.length)];
+
+// ── INIT ──────────────────────────────────────────────────────
+autoTheme();
+buildCalendar(2026, 5, 'cal-may');
+buildCalendar(2026, 6, 'cal-jun');
+buildCards();
+tick();
+setInterval(tick, 1000);
+// Re-check theme every minute
+setInterval(()=>{ if(!manualTheme) autoTheme(); }, 60000);
+</script>
+</body>
+</html>
